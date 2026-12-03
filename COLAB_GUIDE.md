@@ -1,6 +1,6 @@
 # Google Colab 迁移与实验运行指南
 
-本指南说明如何将 `Personal_Project` 上传至 Google Drive，并在 Google Colab（GPU 环境）中无缝执行 18 组对照实验、自动指标汇总与可视化对比。
+本指南说明如何将 `Personal_Project` 上传至 Google Drive，并通过预置的 [Run_Pipeline.ipynb](file:///D:/Study/MSc_BME_note/6145_Appl_AI_for_Biomed&HlthcareApn/Personal_Project/Run_Pipeline.ipynb) 在 Google Colab（GPU 环境）中一键完成 18 组对照实验、自动指标汇总与可视化对比。
 
 ---
 
@@ -10,6 +10,7 @@
 
 上传前请确认目录包含以下核心内容：
 
+- `Run_Pipeline.ipynb`：双端一键运行 Notebook（内置 `ENV = "colab"` / `"local"` 切换开关）
 - `code/train/`：`train.py`、`sa_scheduler.py`、`losses.py`、`my_dataset.py`、`my_model.py`
 - `code/evaluation/`：`metrics_evaluate.py`、`image_compare.py`
 - `code/preprocess/`：预处理脚本
@@ -22,69 +23,30 @@
 
 ---
 
-## 2. Colab Notebook 启动步骤
+## 2. Colab 一键启动流程
 
-在 Google Colab 中新建 Notebook，依次执行以下 Cell：
-
-### Step 1：切换至 GPU 运行时并挂载 Google Drive
-
-在 Colab 菜单栏选择 **Runtime → Change runtime type → T4 GPU**（或更高配置），然后运行：
-
-```python
-from google.colab import drive
-drive.mount('/content/drive')
-```
-
-### Step 2：进入项目目录并安装依赖
-
-Colab 默认已安装 PyTorch、NumPy、SciPy、Scikit-learn、Matplotlib 与 PyYAML，仅需补充安装 `segmentation-models-pytorch`：
-
-```bash
-%cd /content/drive/MyDrive/Personal_Project
-!pip install -q segmentation-models-pytorch
-```
-
-验证 GPU 与目录是否就绪：
-
-```python
-import torch
-print("CUDA available:", torch.cuda.is_available())
-if torch.cuda.is_available():
-    print("Device:", torch.cuda.get_device_name(0))
-```
-
-### Step 3：启动自动实验队列
-
-直接运行 `train.py`，脚本会自动读取 `logs/tasks.yml` 并按顺序执行实验：
-
-```bash
-!python -X utf8 code/train/train.py
-```
+1. 在 Google Drive 中右键打开 `Personal_Project/Run_Pipeline.ipynb`，选择 **Open with → Google Colaboratory**。
+2. 在 Colab 菜单栏选择 **Runtime → Change runtime type → T4 GPU**（或更高配置）。
+3. 核对第一个代码 Cell 中的环境配置（默认已设为 Colab 模式）：
+   - `ENV = "colab"`（若在本地运行则改为 `"local"`）
+   - `DRIVE_PROJECT_PATH = "/content/drive/MyDrive/Personal_Project"`（若上传路径不同请同步修改）
+4. 点击菜单栏 **Runtime → Run all**，Notebook 将自动依次执行：
+   - **环境初始化**：挂载 Google Drive、切换工作目录、安装 `segmentation-models-pytorch` 并打印 GPU 状态。
+   - **自动训练队列**：运行 `code/train/train.py`，按 `logs/tasks.yml` 顺序执行实验。
+   - **自动指标汇总**：运行 `code/evaluation/metrics_evaluate.py`。
+   - **可视化拼图**：运行 `code/evaluation/image_compare.py`。
 
 > [!NOTE]
 > - `logs/tasks.yml` 顶部保留了 1 条 `run_type: debug`（2 epochs）用于快速验证 Colab GPU 环境；若想直接开始正式实验，可先删除 `tasks.yml` 中的首条 `debug` 任务。
-> - **断点续跑机制**：每弹出一个任务执行时，`train.py` 会原子更新 `logs/tasks.yml` 并将其归档至 `logs/tasks_history.yml`。若 Colab 因超时断开，重新挂载 Drive 后再次运行 `!python -X utf8 code/train/train.py` 即可从剩余队列继续，不会重复跑已完成的组别。
+> - **断点续跑机制**：每弹出一个任务执行时，`train.py` 会原子更新 `logs/tasks.yml` 并将其归档至 `logs/tasks_history.yml`。若 Colab 因超时断开，重新运行 `Run_Pipeline.ipynb` 的环境初始化与训练 Cell 即可从剩余队列继续，不会重复跑已完成的组别。
 
 ---
 
-## 3. 实验后自动评估与对比图生成
+## 3. 输出产物位置
 
-全部 18 组训练完成后，所有权重与日志会保存在 `saved_results/<实验名>/` 下（含 `training_log.csv`、`models/best_model.pth`、`models/last_model.pth`）。
+全部运行完成后，产物均保存在 `Personal_Project/` 对应目录下：
 
-### 3.1 批量计算测试集指标与 Mean ± Std 汇总
-
-```bash
-!python -X utf8 code/evaluation/metrics_evaluate.py
-```
-
-运行后将在 `calcuMetrics/` 自动生成：
-- `calcuMetrics/all_runs_metrics.csv`：全部有效实验的逐次指标明细
+- `saved_results/<实验名>/`：单次运行的 `training_log.csv`、`models/best_model.pth`、`models/last_model.pth` 与损失曲线图
+- `calcuMetrics/all_runs_metrics.csv`：全部有效实验的逐次测试集指标明细
 - `calcuMetrics/summary_mean_std.csv`：按组别（剥离 `[Seed_XX]` 后缀）汇总的 `Mean ± Std` 表格，可直接用于汇报 PPT
-
-### 3.2 生成 FixedLR vs SA 可视化对比图
-
-```bash
-!python -X utf8 code/evaluation/image_compare.py
-```
-
-运行后将在 `compare_img/SA_vs_FixedLR/` 下生成 `1×4` 横向对比图（`Original Image | Ground Truth | Fixed LR | Simulated Annealing`，叠加绿色 Ground Truth 轮廓）。
+- `compare_img/SA_vs_FixedLR/`：`1×4` 横向对比图（`Original Image | Ground Truth | Fixed LR | Simulated Annealing`，叠加绿色 Ground Truth 轮廓）
