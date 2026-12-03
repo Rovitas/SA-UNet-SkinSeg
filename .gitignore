@@ -1,0 +1,13 @@
+# Datasets & large binary artifacts (prevent >5MB git escape)
+pt_dataset/
+images/
+images_split/
+saved_results/
+compare_img/
+calcuMetrics/
+logs/
+*.pt
+*.pth
+__pycache__/
+*.pyc
+*.pyo
