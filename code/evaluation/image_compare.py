@@ -32,7 +32,7 @@ plt.rcParams['axes.unicode_minus'] = False
 
 
 def get_auto_grid(n_items):
-    """自动提取因数计算网格：寻找最接近平方根的因数对 (r, c)"""
+    """Compute grid dimensions (rows, cols) closest to square root such that r * c == n_items."""
     r = math.floor(math.sqrt(n_items))
     while n_items % r != 0:
         r -= 1
@@ -53,7 +53,7 @@ def load_selected_models(experiments_dict, results_base_dir):
             model.eval()
             models[display_name] = model
         else:
-            print(f"❌ 警告: 找不到指定的模型文件: {model_path}")
+            print(f"❌ Warning: Model checkpoint not found: {model_path}")
     return models
 
 
@@ -73,7 +73,7 @@ def plot_qualitative_comparison(
         n_rows, n_cols = get_auto_grid(total_items)
 
     if total_items > n_rows * n_cols:
-        print(f"⚠️ 警告: 要画的图({total_items}张)多于指定的网格数({n_rows}x{n_cols})。超出的部分将被忽略！")
+        print(f"⚠️ Warning: Number of panels ({total_items}) exceeds grid capacity ({n_rows}x{n_cols}). Extra panels will be omitted.")
         items = items[:n_rows * n_cols]
 
     fig, axes = plt.subplots(n_rows, n_cols, figsize=(n_cols * CELL_SIZE, n_rows * CELL_SIZE + 1.8))
@@ -113,7 +113,7 @@ def run_qualitative_pipeline(
     max_samples=None, target_ids=None, file_prefix=""
 ):
     if not models_dict:
-        print("❌ 错误: 没有成功加载任何可用的模型。")
+        print("❌ Error: No valid models loaded.")
         return
 
     os.makedirs(save_dir, exist_ok=True)
@@ -128,7 +128,7 @@ def run_qualitative_pipeline(
                     continue
             else:
                 if max_samples is not None and processed_count >= max_samples:
-                    print(f"\n⏹ 已达到设定的最大输出数量 ({max_samples}张)，终止生成。")
+                    print(f"\n⏹ Reached maximum output limit ({max_samples} images). Stopping.")
                     break
 
             images, labels = images.to(DEVICE), labels.to(DEVICE)
@@ -148,7 +148,7 @@ def run_qualitative_pipeline(
                 raw_img, gt_mask, current_preds, save_name, grid_rows, grid_cols
             )
 
-            print(f"✅ 生成成功: {filename}")
+            print(f"✅ Saved: {filename}")
             processed_count += 1
 
 
@@ -163,10 +163,10 @@ def main(
     if choose_img_id is None:
         choose_img_id = ['IMD284', 'IMD410', 'IMD424']
 
-    print("⏳ 正在根据配置精确加载模型...")
+    print("⏳ Loading selected models...")
     active_models = load_selected_models(experiments_dict, result_root)
 
-    print("\n🚀 开始定性对比分析")
+    print("\n🚀 Starting qualitative comparison...")
     run_qualitative_pipeline(
         test_loader=loader,
         models_dict=active_models,
@@ -177,7 +177,7 @@ def main(
         target_ids=choose_img_id,
         file_prefix=file_prefix,
     )
-    print(f"\n🎉 定性分析完成！请检查输出文件夹: {save_folder}\n")
+    print(f"\n🎉 Qualitative comparison finished! Check output folder: {save_folder}\n")
 
 
 if __name__ == "__main__":
@@ -190,7 +190,7 @@ if __name__ == "__main__":
     TARGET_IMAGE_IDS = ['IMD284', 'IMD410', 'IMD424']
     SEED_TAG = "Seed_42"
 
-    # 1行 x 4列横向对比 (Original Image | Ground Truth | Fixed LR | Simulated Annealing)
+    # 1x4 horizontal layout: Original Image | Ground Truth | Fixed LR | Simulated Annealing
     EXPERIMENTS_CONFIG = {
         'bce': {
             'experiments': {
@@ -221,15 +221,15 @@ if __name__ == "__main__":
         },
     }
 
-    # 支持依次对比全部 3 种损失函数，或按需指定单个模式
+    # Run comparison for all 3 loss functions sequentially, or specify a subset
     MODES_TO_RUN = ['bce', 'tversky', 'tversky_hd']
 
     for mode in MODES_TO_RUN:
         if mode not in EXPERIMENTS_CONFIG:
-            print(f"⚠️ 未知的实验模式: {mode}")
+            print(f"⚠️ Unknown experiment mode: {mode}")
             continue
         config = EXPERIMENTS_CONFIG[mode]
-        print(f"=== 模式: {mode} (FixedLR vs SA) ===")
+        print(f"=== Mode: {mode} (FixedLR vs SA) ===")
         main(
             experiments_dict=config['experiments'],
             test_img_dir=TEST_DIR,

@@ -21,7 +21,7 @@ from train.my_dataset import MYDataset
 from train.my_model import UNet
 
 
-# ================= 核心计算逻辑 =================
+# ================= Core Metric Computation =================
 def get_boundary(binary_mask):
     return binary_mask - binary_erosion(binary_mask)
 
@@ -130,7 +130,7 @@ def evaluate_single_model(model_path, val_loader, device):
 
 
 def discover_experiments(results_base_dir):
-    """自动扫描 saved_results 下所有包含 models/best_model.pth 的实验文件夹"""
+    """Automatically discover all experiment folders under saved_results containing models/best_model.pth."""
     if not os.path.exists(results_base_dir):
         return []
 
@@ -144,11 +144,11 @@ def discover_experiments(results_base_dir):
 
 
 def strip_seed_suffix(exp_name):
-    """剥离 [Seed_XX] 后缀以进行实验组别归类"""
+    """Strip the [Seed_XX] suffix to group repeated runs by experiment configuration."""
     return re.sub(r'\[Seed_\d+\]', '', exp_name).strip()
 
 
-# ================= 业务流水线 =================
+# ================= Evaluation Pipeline =================
 if __name__ == '__main__':
     DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -162,7 +162,7 @@ if __name__ == '__main__':
 
     experiments = discover_experiments(RESULTS_BASE_DIR)
     if not experiments:
-        print(f"⚠️ 在 {RESULTS_BASE_DIR} 下未找到任何包含 models/best_model.pth 的实验目录。")
+        print(f"⚠️ No valid experiment directories with models/best_model.pth found under {RESULTS_BASE_DIR}.")
         sys.exit(0)
 
     transform = transforms.Compose([transforms.Resize((256, 256)), transforms.ToTensor()])
@@ -182,7 +182,7 @@ if __name__ == '__main__':
     ]
     fieldnames = ['Experiment'] + [col for col, _ in metric_keys]
 
-    print(f"🔍 自动扫描到 {len(experiments)} 个有效实验，开始批量评估...\n" + "=" * 60)
+    print(f"🔍 Discovered {len(experiments)} valid experiments. Starting batch evaluation...\n" + "=" * 60)
 
     grouped_results = defaultdict(list)
 
@@ -212,9 +212,9 @@ if __name__ == '__main__':
                     + "-" * 60
                 )
             except Exception as e:
-                print(f"❌ 评估出错 {exp_name}: {str(e)}\n" + "-" * 60)
+                print(f"❌ Error evaluating {exp_name}: {str(e)}\n" + "-" * 60)
 
-    # 导出分组均值 ± 标准差汇总表
+    # Export grouped Mean ± Std summary table
     summary_fields = ['Experiment Group', 'Runs'] + [col for col, _ in metric_keys]
     with open(SUMMARY_CSV, 'w', newline='', encoding='utf-8-sig') as sf:
         s_writer = csv.DictWriter(sf, fieldnames=summary_fields)
@@ -234,6 +234,6 @@ if __name__ == '__main__':
                     summary_row[col] = f"{mean_v:.4f} ± {std_v:.4f}"
             s_writer.writerow(summary_row)
 
-    print(f"\n🎉 评估完成！")
-    print(f"📄 单次运行明细已归档至: {ALL_RUNS_CSV}")
-    print(f"📊 分组 Mean ± Std 汇总已归档至: {SUMMARY_CSV}")
+    print("\n🎉 Evaluation completed!")
+    print(f"📄 Per-run metrics saved to: {ALL_RUNS_CSV}")
+    print(f"📊 Grouped Mean ± Std summary saved to: {SUMMARY_CSV}")

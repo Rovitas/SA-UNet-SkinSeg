@@ -43,17 +43,17 @@ def preprocess_and_save_ph2(root_dir, save_name, category, use_roi=False, target
         all_ids.append(item_id)
 
         if do_aug:
-            # 水平翻转
+            # Horizontal flip
             all_images.append(TF.hflip(img_tensor))
             all_masks.append(TF.hflip(mask_tensor))
             all_ids.append(item_id + "_H")
             
-            # 垂直翻转
+            # Vertical flip
             all_images.append(TF.vflip(img_tensor))
             all_masks.append(TF.vflip(mask_tensor))
             all_ids.append(item_id + "_V")
 
-            # 对角翻转（水平+垂直）
+            # Diagonal flip (horizontal + vertical)
             all_images.append(TF.vflip(TF.hflip(img_tensor)))
             all_masks.append(TF.vflip(TF.hflip(mask_tensor)))
             all_ids.append(item_id + "_HV")
@@ -77,5 +77,5 @@ if __name__ == '__main__':
     preprocess_and_save_ph2(root_dir=root, save_name="train.pt", category="train", use_roi=False, do_aug=False)
     # preprocess_and_save_ph2(root_dir=root, save_name="val.pt", category="val", do_aug=False)
     
-    # 生成一个包含离线增强的扩充训练集
+    # Generate an augmented training set with offline flips
     # preprocess_and_save_ph2(root_dir=root, save_name="train_aug.pt", category="train", do_aug=True)

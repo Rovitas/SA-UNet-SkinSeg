@@ -74,7 +74,7 @@ class HausdorffLoss(nn.Module):
                 idx_pred = fg_pred[torch.randperm(len(fg_pred))[:self.sample_points]]
                 idx_target = fg_target[torch.randperm(len(fg_target))[:self.sample_points]]
 
-                # [优化4] 运用整除切片，结构保持轻量
+                # [Optimization 4] Use integer division slicing for lightweight indexing
                 x_pred = (idx_pred % W).float()
                 y_pred = (idx_pred // W).float()
                 pts_pred = torch.stack([x_pred, y_pred], dim=1)  # (M, 2)

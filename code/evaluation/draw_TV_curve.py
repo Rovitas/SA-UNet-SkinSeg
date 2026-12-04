@@ -6,14 +6,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 def smooth_loss_ewma(losses, alpha=0.3):
-    """指数加权移动平均（EWMA）平滑"""
+    """Exponentially weighted moving average (EWMA) smoothing."""
     smoothed = [losses[0]]
     for i in range(1, len(losses)):
         smoothed.append(alpha * losses[i] + (1 - alpha) * smoothed[-1])
     return np.array(smoothed)
 
 def parse_log_file(log_path):
-    """解析 training.log 文件"""
+    """Parse training.log file."""
     epochs, train_losses, val_losses = [], [], []
     with open(log_path, 'r', encoding='utf-8') as f:
         for line in f:
@@ -46,10 +46,10 @@ def draw_curve(dicts, logs_dir, wd_colors=None, smooth_method='ewma', train_a=0.
             data_dict[opt][wd_key] = {'train': [], 'val': []}
 
         for log_file in log_paths:
-            # [修改] 使用传入的 logs_dir 替代硬编码绝对路径
+            # Use the passed logs_dir instead of a hardcoded absolute path
             full_path = os.path.join(logs_dir, log_file)
             if not os.path.exists(full_path):
-                print(f"⚠️ 路径不存在，已跳过: {full_path}")
+                print(f"⚠️ Path does not exist, skipped: {full_path}")
                 continue
                 
             eps, train_l, val_l = parse_log_file(full_path)
@@ -104,7 +104,7 @@ def draw_curve(dicts, logs_dir, wd_colors=None, smooth_method='ewma', train_a=0.
 
         ax.legend(title='Weight Decay', fontsize=19, title_fontsize=19)
 
-    # --- 绘制四张子图 ---
+    # --- Plot four subplots ---
     plot_subplot(axes[0, 0], data_dict['Adam'], 'train', 'Adam: Training Loss')
     plot_subplot(axes[0, 1], data_dict['AdamW'], 'train', 'AdamW: Training Loss')
     plot_subplot(axes[1, 0], data_dict['Adam'], 'val', 'Adam: Validation Loss')
@@ -167,7 +167,7 @@ if __name__ == '__main__':
         ]
     }
     
-    # 灵活分离出的颜色映射配置
+    # Flexible color mapping configuration
     wd_colors_map = {
         '0': '#e41a1c',
         '1e-5': '#377eb8',

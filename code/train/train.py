@@ -27,7 +27,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def set_seed(seed=42):
-    """全局随机种子设置"""
+    """Set global random seeds for reproducibility."""
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
     np.random.seed(seed)
@@ -37,7 +37,7 @@ def set_seed(seed=42):
 
 
 def create_unique_dir(base_dir):
-    """创建唯一目录，防止覆盖"""
+    """Create a unique directory to prevent overwriting existing results."""
     if not os.path.exists(base_dir):
         os.makedirs(base_dir)
         return base_dir
@@ -53,7 +53,7 @@ def create_unique_dir(base_dir):
 
 
 def setup_logger(log_file):
-    """配置 logging 模块，实现控制台和文件的双轨高效写入。"""
+    """Configure dual-stream logging to both file and console."""
     logger = logging.getLogger("Trainer")
     logger.setLevel(logging.INFO)
 
@@ -76,7 +76,7 @@ def setup_logger(log_file):
 
 
 def compute_binary_dice(logits, targets, eps=1e-6):
-    """先执行二值化阈值分割，再计算 Batch 平均 Dice（禁止用 Loss 替代 Dice）。"""
+    """Binarize logits with sigmoid > 0.5 and compute batch-averaged Dice score."""
     preds = (torch.sigmoid(logits) > 0.5).float()
     targets_bin = (targets > 0.5).float()
 
@@ -91,7 +91,7 @@ def compute_binary_dice(logits, targets, eps=1e-6):
 
 
 def get_dataloaders(run_type, use_aug, project_root):
-    """统一的数据集构建分支逻辑"""
+    """Build training and validation dataloaders according to run_type."""
     run_type = run_type.lower()
 
     if run_type == "debug":
@@ -132,7 +132,7 @@ def get_dataloaders(run_type, use_aug, project_root):
 
 
 def get_optimizer(model, set_decay=1e-5, lr=0.001):
-    """唯一锁定使用 AdamW 优化器（默认 lr=0.001）"""
+    """Build the locked AdamW optimizer (default lr=0.001)."""
     optimizer = optim.AdamW(model.parameters(), lr=lr, weight_decay=set_decay)
     wd_str = f"{set_decay}" if set_decay == 0 else f"{set_decay:.0e}"
     opt_tag = f"AdamW_wd_{wd_str}"
@@ -140,7 +140,7 @@ def get_optimizer(model, set_decay=1e-5, lr=0.001):
 
 
 def get_criterion(crit_name, loss_params):
-    """解析并构造损失函数（仅保留 bce、tversky、tversky_hd 三个对照组）"""
+    """Build the loss function (restricted to bce, tversky, and tversky_hd)."""
     crit_name = crit_name.lower()
 
     if crit_name in ("bce", "default"):
@@ -436,7 +436,7 @@ def main(
 
 
 # ==========================================
-# 动态任务队列管理器 (Task Queue Manager)
+# Dynamic Task Queue Manager
 # ==========================================
 def get_next_task(queue_file, history_file):
     if not os.path.exists(queue_file):
@@ -479,7 +479,7 @@ def get_next_task(queue_file, history_file):
         return current_task
 
     except Exception as e:
-        print(f"⚠️ 读取任务队列异常: {e}，将暂停 10 秒后重试...")
+        print(f"⚠️ Failed to read task queue: {e}. Retrying in 10s...")
         time.sleep(10)
         return get_next_task(queue_file, history_file)
 
@@ -494,8 +494,8 @@ if __name__ == '__main__':
 
     if not os.path.exists(QUEUE_FILE):
         tasks_yml_template = """# ==========================================
-# 实验任务配置清单 (YAML格式)
-# 3 种损失函数 (bce, tversky, tversky_hd) x 2 种学习率策略 (FixedLR vs SA) x 3 个随机种子 (42, 1024, 2026)
+# Experiment Task Queue (YAML)
+# 3 losses (bce, tversky, tversky_hd) x 2 LR strategies (FixedLR vs SA) x 3 seeds (42, 1024, 2026)
 # ==========================================
 - run_type: debug
   crit: bce
@@ -650,19 +650,19 @@ if __name__ == '__main__':
 """
         with open(QUEUE_FILE, 'w', encoding='utf-8') as f:
             f.write(tasks_yml_template)
-        print(f"📝 未检测到 {QUEUE_FILE}，已自动生成模板文件！请修改后重新运行代码。")
+        print(f"📝 {QUEUE_FILE} not found; generated default template. Please review and re-run.")
         exit(0)
 
-    print(f"📂 任务监控已启动。执行历史将自动归档至: {HISTORY_FILE}")
+    print(f"📂 Task queue monitor started. History will be archived to: {HISTORY_FILE}")
     while True:
         task_kwargs = get_next_task(QUEUE_FILE, HISTORY_FILE)
 
         if task_kwargs is None:
-            print("\n✅ 所有任务已执行完毕！任务队列为空。")
+            print("\n✅ All tasks completed! The task queue is now empty.")
             break
 
         print("\n" + "=" * 50)
-        print("▶️ 加载到新任务，参数如下：")
+        print("▶️ Loaded next task with parameters:")
         for k, v in task_kwargs.items():
             print(f"   {k}: {v}")
         print("=" * 50 + "\n")

@@ -8,12 +8,12 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-# ================= 全局排版配置 =================
+# ================= Global Layout Configuration =================
 LABEL_FONT_SIZE = 18  
 VALUE_FONT_SIZE = 20  
 STD_FONT_SIZE = 16    
 
-# ================= 数据解析与计算 =================
+# ================= Data Parsing & Calculation =================
 def parse_evaluation_file(file_path):
     results = {}
     try:
@@ -34,7 +34,7 @@ def parse_evaluation_file(file_path):
                         except ValueError: metrics[metric_name] = np.nan  
                 results[exp_name] = metrics
     except Exception as e:
-        print(f"❌ [读取 CSV 文件出错]: {file_path}\n[错误信息]: {e}")
+        print(f"❌ [Error reading CSV file]: {file_path}\n[Details]: {e}")
     return results
 
 def format_wd(wd_value):
@@ -82,11 +82,11 @@ def calculate_optimizer_averages(results_dict):
     return averaged
 
 
-# ================= 核心绘图引擎 =================
+# ================= Core Plotting Engine =================
 def create_split_reference_charts(averaged_data, base_title="Metrics", save_base_path=None):
     models = list(averaged_data.keys())
     if not models: 
-        print("⚠️ 警告：没有找到任何可以画图的数据！请检查 CSV 文件里是否有对应的模型配置。") # 加一句这个
+        print("⚠️ Warning: No plottable data found! Check whether the CSV contains matching model entries.")
         return
 
     models_reversed = list(reversed(models))
@@ -147,15 +147,15 @@ def create_split_reference_charts(averaged_data, base_title="Metrics", save_base
         if save_base_path: 
             save_path = f"{save_base_path}_{group['name']}.png"
             plt.savefig(save_path, dpi=300, bbox_inches='tight')
-            print(f"✅ 生成子图表: {save_path}")
+            print(f"✅ Generated subplot: {save_path}")
 
-# ================= 业务流水线 =================
+# ================= Main Pipeline =================
 if __name__ == "__main__":
     PROJECT_ROOT = Path(__file__).resolve().parents[2]
     BASE_PATH = os.path.join(PROJECT_ROOT, "calcuMetrics")
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     
-    # ================= 配置字典区 =================
+    # ================= Configuration Dictionary =================
     EXPERIMENTS_CONFIG = {
         'xiaorong': {
             'experiments': {
@@ -190,7 +190,7 @@ if __name__ == "__main__":
         }
     }
     
-    # [模式切换] : 'loss', 'optimizer', 'xiaorong', 'tverskyhd_pre'
+    # [Mode Switch] : 'loss', 'optimizer', 'xiaorong', 'tverskyhd_pre'
     PLOT_MODE = 'tverskyhd_pre' 
     
     IMG_BASE_PATH = os.path.join(BASE_PATH, 'image', f'{PLOT_MODE}_metrics_{timestamp}')
@@ -203,11 +203,11 @@ if __name__ == "__main__":
         all_results = parse_evaluation_file(csv_file_path)
         averaged_data = calculate_loss_averages(all_results, config['experiments'])
         
-        # 只生成 Bar Chart 图表
+        # Generate Bar Chart only
         create_split_reference_charts(averaged_data, base_title=config['title'], save_base_path=IMG_BASE_PATH) 
         
     elif PLOT_MODE == 'optimizer':
-        # 针对 Optimizer 的特殊计算逻辑
+        # Special calculation logic for Optimizer comparison
         adam_res = parse_evaluation_file(os.path.join(BASE_PATH, "Adam.csv"))
         adamw_res = parse_evaluation_file(os.path.join(BASE_PATH, "AdamW.csv"))
         all_results = {**adam_res, **adamw_res}
@@ -220,7 +220,7 @@ if __name__ == "__main__":
             if wd in raw_opt_data['Adam']: flattened_opt_data[f"Adam (WD={formatted_wd})"] = raw_opt_data['Adam'][wd]
             if wd in raw_opt_data['AdamW']: flattened_opt_data[f"AdamW (WD={formatted_wd})"] = raw_opt_data['AdamW'][wd]
                 
-        # 只生成 Bar Chart 图表
+        # Generate Bar Chart only
         create_split_reference_charts(flattened_opt_data, base_title="Optimizer Analysis", save_base_path=IMG_BASE_PATH)
     else:
         print(f"⚠️ Unknown PLOT_MODE: {PLOT_MODE}")
