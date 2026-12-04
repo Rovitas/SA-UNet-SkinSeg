@@ -1,5 +1,7 @@
 # SA-UNet-SkinSeg: Simulated Annealing LR Scheduling for Skin Lesion Segmentation
 
+> **Language**: **English** | [简体中文](README_CN.md) | [繁體中文](README_TC.md)
+
 This repository contains the implementation and experimental pipeline for **BME 6145 (Applied AI for Biomedical & Healthcare Applications)**, investigating **epoch-level Simulated Annealing Learning Rate Scheduling (`SimulatedAnnealingLRScheduler`)** on U-Net skin lesion segmentation.
 
 ---
