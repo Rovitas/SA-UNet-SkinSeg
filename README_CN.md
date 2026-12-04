@@ -11,7 +11,7 @@
 - **模拟退火学习率调度器（`code/train/sa_scheduler.py`）**：
   - 在每个 Epoch 验证阶段结束后，以验证集二值化 Dice 作为能量指标。
   - 当 `val_dice` 优于历史最优 `best_dice` 时，执行平稳微调衰减（`lr * 0.96`）。
-  - 当 `val_dice` 未提升（$\Delta E \le 0$）时，依据 **Metropolis 准则**（$P = \exp(\Delta E / T)$）以一定概率接受 $[lr, \min(lr_0, lr \cdot (1 + \text{perturb\_scale}))]$ 范围内的受控向上热扰动以跳出局部最优，否则常规降温衰减（`lr * 0.95`），并在每轮结束更新温度 $T \leftarrow \max(10^{-4}, T \cdot \text{cooling\_rate})$。
+  - 当 `val_dice` 未提升（$\Delta E \le 0$）时，依据 **Metropolis 准则**（$P = \exp(\Delta E / T)$）以一定概率接受 `[lr, min(initial_lr, lr * (1 + perturb_scale))]` 范围内的受控向上热扰动以跳出局部最优，否则常规降温衰减（`lr * 0.95`），并在每轮结束更新温度 `T = max(1e-4, T * cooling_rate)`。
 - **严谨对照实验矩阵（18 组）**：
   - **骨干网络**：U-Net（`code/train/my_model.py`）
   - **优化器**：锁定 `AdamW`（`lr = 1e-3`，`weight_decay = 1e-5`）

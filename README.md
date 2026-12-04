@@ -11,7 +11,7 @@ This repository contains the implementation and experimental pipeline for **BME 
 - **Simulated Annealing LR Scheduler (`code/train/sa_scheduler.py`)**:
   - Uses validation binary Dice as the energy objective at the end of each epoch.
   - When `val_dice` improves over `best_dice`, applies smooth decay (`lr * 0.96`).
-  - When `val_dice` stagnates or drops ($\Delta E \le 0$), applies the **Metropolis criterion** ($P = \exp(\Delta E / T)$) to probabilistically accept a controlled upward LR perturbation in $[lr, \min(lr_0, lr \cdot (1 + \text{perturb\_scale}))]$ to escape local optima, otherwise cools down (`lr * 0.95`), followed by temperature annealing $T \leftarrow \max(10^{-4}, T \cdot \text{cooling\_rate})$.
+  - When `val_dice` stagnates or drops ($\Delta E \le 0$), applies the **Metropolis criterion** ($P = \exp(\Delta E / T)$) to probabilistically accept a controlled upward LR perturbation in `[lr, min(initial_lr, lr * (1 + perturb_scale))]` to escape local optima, otherwise cools down (`lr * 0.95`), followed by temperature annealing `T = max(1e-4, T * cooling_rate)`.
 - **Controlled Experimental Matrix (18 Runs)**:
   - **Backbone**: U-Net (`code/train/my_model.py`)
   - **Optimizer**: Locked to `AdamW` (`lr = 1e-3`, `weight_decay = 1e-5`)
