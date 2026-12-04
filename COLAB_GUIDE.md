@@ -1,51 +1,53 @@
-# Google Colab 迁移与实验运行指南
+# Google Colab Migration & Execution Guide
 
-本指南说明如何将 `Personal_Project` 上传至 Google Drive，并通过预置的 [Run_Pipeline_Colab.ipynb](file:///D:/Study/MSc_BME_note/6145_Appl_AI_for_Biomed&HlthcareApn/Personal_Project/Run_Pipeline_Colab.ipynb) 在 Google Colab（GPU 环境）中一键完成 18 组对照实验、自动指标汇总与可视化对比。
+> **Language**: **English** | [简体中文](COLAB_GUIDE_CN.md) | [繁體中文](COLAB_GUIDE_TC.md)
+
+This guide explains how to upload `Personal_Project` to Google Drive and run all 18 controlled experiments, automated metric aggregation, and qualitative comparison panels in one click using [Run_Pipeline_Colab.ipynb](Run_Pipeline_Colab.ipynb) on Google Colab (GPU runtime).
 
 ---
 
-## 1. 准备与上传目录
+## 1. Folder Preparation & Upload
 
-将本地整个 `Personal_Project` 文件夹上传至 Google Drive（建议路径为 `MyDrive/Personal_Project`）。
+Upload the entire `Personal_Project` folder to Google Drive (recommended path: `MyDrive/Personal_Project`).
 
-上传前请确认目录包含以下核心内容：
+Before uploading, verify that the folder includes:
 
-- `Run_Pipeline_Colab.ipynb`：Google Colab 一键运行 Notebook（自动挂载 Drive 并安装依赖）；本地运行请使用 `Run_Pipeline_Local.ipynb`
-- `code/train/`：`train.py`、`sa_scheduler.py`、`losses.py`、`my_dataset.py`、`my_model.py`
-- `code/evaluation/`：`metrics_evaluate.py`、`image_compare.py`
-- `code/preprocess/`：预处理脚本
-- `pt_dataset/`：`train.pt`、`val.pt`
-- `images_split/test/`：测试集原图与掩码（若需在 Colab 运行 `metrics_evaluate.py` 与 `image_compare.py`）
-- `logs/tasks.yml`：已预置 1 条 `debug` + 18 组 50-epoch 实验队列
+- `Run_Pipeline_Colab.ipynb`: One-click Google Colab notebook (mounts Drive and installs dependencies automatically; use `Run_Pipeline_Local.ipynb` for local runs)
+- `code/train/`: `train.py`, `sa_scheduler.py`, `losses.py`, `my_dataset.py`, `my_model.py`
+- `code/evaluation/`: `metrics_evaluate.py`, `image_compare.py`
+- `code/preprocess/`: Preprocessing utilities
+- `pt_dataset/`: `train.pt`, `val.pt`
+- `images_split/test/`: Test images and masks (required if running `metrics_evaluate.py` and `image_compare.py` on Colab)
+- `logs/tasks.yml`: Pre-populated queue with 1 `debug` sanity-check entry + 18 full 50-epoch runs
 
 > [!TIP]
-> 若仅在 Colab 跑训练，必须保证 `pt_dataset/train.pt` 与 `pt_dataset/val.pt` 已上传；若需在 Colab 直接跑测试集评估与可视化拼图，请一并上传 `images_split/test/`。
+> For training only, `pt_dataset/train.pt` and `pt_dataset/val.pt` are required. To run test-set evaluation and visual comparison directly on Colab, also upload `images_split/test/`.
 
 ---
 
-## 2. Colab 一键启动流程
+## 2. One-Click Colab Launch
 
-1. 在 Google Drive 中右键打开 `Personal_Project/Run_Pipeline_Colab.ipynb`，选择 **Open with → Google Colaboratory**。
-2. 在 Colab 菜单栏选择 **Runtime → Change runtime type → T4 GPU**（或更高配置）。
-3. 核对第一个代码 Cell 中的路径配置：
-   - `DRIVE_PROJECT_PATH = "/content/drive/MyDrive/Personal_Project"`（若上传路径不同请同步修改）
-4. 点击菜单栏 **Runtime → Run all**，Notebook 将自动依次执行：
-   - **环境初始化**：挂载 Google Drive、切换工作目录、安装 `segmentation-models-pytorch` 并打印 GPU 状态。
-   - **自动训练队列**：运行 `code/train/train.py`，按 `logs/tasks.yml` 顺序执行实验。
-   - **自动指标汇总**：运行 `code/evaluation/metrics_evaluate.py`。
-   - **可视化拼图**：运行 `code/evaluation/image_compare.py`。
+1. In Google Drive, right-click `Personal_Project/Run_Pipeline_Colab.ipynb` and select **Open with -> Google Colaboratory**.
+2. In the Colab menu, go to **Runtime -> Change runtime type -> T4 GPU** (or a higher GPU tier).
+3. Verify the Drive path in the first code cell:
+   - `DRIVE_PROJECT_PATH = "/content/drive/MyDrive/Personal_Project"` (update if uploaded to a different Drive path)
+4. Click **Runtime -> Run all**. The notebook will sequentially execute:
+   - **Environment Setup**: Mount Google Drive, switch working directory, install `segmentation-models-pytorch`, and print GPU status.
+   - **Experiment Queue**: Run `code/train/train.py` across `logs/tasks.yml`.
+   - **Metric Aggregation**: Run `code/evaluation/metrics_evaluate.py`.
+   - **Qualitative Comparison**: Run `code/evaluation/image_compare.py`.
 
 > [!NOTE]
-> - `logs/tasks.yml` 顶部保留了 1 条 `run_type: debug`（2 epochs）用于快速验证 Colab GPU 环境；若想直接开始正式实验，可先删除 `tasks.yml` 中的首条 `debug` 任务。
-> - **断点续跑机制**：每弹出一个任务执行时，`train.py` 会原子更新 `logs/tasks.yml` 并将其归档至 `logs/tasks_history.yml`。若 Colab 因超时断开，重新运行 `Run_Pipeline_Colab.ipynb` 的环境初始化与训练 Cell 即可从剩余队列继续，不会重复跑已完成的组别。
+> - `logs/tasks.yml` includes a `run_type: debug` (2 epochs) entry at the top for quick GPU verification; remove it if you want to start full 50-epoch training immediately.
+> - **Resume Support**: Whenever a task starts, `train.py` atomically pops it from `logs/tasks.yml` and archives it to `logs/tasks_history.yml`. If Colab disconnects due to timeout, re-run the setup and training cells in `Run_Pipeline_Colab.ipynb` to resume from the remaining queue without repeating completed runs.
 
 ---
 
-## 3. 输出产物位置
+## 3. Output Artifacts
 
-全部运行完成后，产物均保存在 `Personal_Project/` 对应目录下：
+Once finished, all outputs are saved under `Personal_Project/`:
 
-- `saved_results/<实验名>/`：单次运行的 `training_log.csv`、`models/best_model.pth`、`models/last_model.pth` 与损失曲线图
-- `calcuMetrics/all_runs_metrics.csv`：全部有效实验的逐次测试集指标明细
-- `calcuMetrics/summary_mean_std.csv`：按组别（剥离 `[Seed_XX]` 后缀）汇总的 `Mean ± Std` 表格，可直接用于汇报 PPT
-- `compare_img/SA_vs_FixedLR/`：`1×4` 横向对比图（`Original Image | Ground Truth | Fixed LR | Simulated Annealing`，叠加绿色 Ground Truth 轮廓）
+- `saved_results/<experiment_name>/`: Per-run `training_log.csv`, `models/best_model.pth`, `models/last_model.pth`, and loss curve plot
+- `calcuMetrics/all_runs_metrics.csv`: Per-run test metrics across all evaluated models
+- `calcuMetrics/summary_mean_std.csv`: Grouped `Mean ± Std` summary across seeds (ready for reporting)
+- `compare_img/SA_vs_FixedLR/`: `1×4` horizontal comparison panels (`Original Image | Ground Truth | Fixed LR | Simulated Annealing` with green Ground Truth contours)

@@ -26,7 +26,7 @@ This repository contains the implementation and experimental pipeline for **BME 
 
 - `Run_Pipeline_Colab.ipynb` — One-click Google Colab notebook (mounts Google Drive, installs dependencies, runs training/evaluation/visualization)
 - `Run_Pipeline_Local.ipynb` — One-click local execution notebook
-- `COLAB_GUIDE.md` — Step-by-step Google Colab migration guide (in Chinese)
+- `COLAB_GUIDE.md` / `COLAB_GUIDE_CN.md` / `COLAB_GUIDE_TC.md` — Step-by-step Google Colab migration guides (English / 简体中文 / 繁體中文)
 - `code/train/sa_scheduler.py` — `SimulatedAnnealingLRScheduler` implementation
 - `code/train/train.py` — Training loop, binary Dice computation, CSV logging (`training_log.csv`), checkpointing (`best_model.pth` / `last_model.pth`), and YAML task queue manager
 - `code/train/losses.py` — `TverskyLoss`, `HausdorffLoss`, and `TverskyHausdorffLoss`
