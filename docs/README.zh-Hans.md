@@ -1,6 +1,6 @@
 # SA-UNet-SkinSeg：基于模拟退火学习率调度的皮肤病变分割
 
-> **Language**: [English](README.md) | **简体中文** | [繁體中文](README.zh-Hant.md)
+> **Language**: [English](../README.md) | **简体中文** | [繁體中文](README.zh-Hant.md)
 
 本仓库为 **BME 6145（Applied AI for Biomedical & Healthcare Applications）** 课程个人项目代码库，聚焦于将 **Epoch 级模拟退火学习率调度器（`SimulatedAnnealingLRScheduler`）** 应用于 U-Net 皮肤病变图像分割任务。
 
@@ -19,24 +19,31 @@
   - **学习率策略（2 种）**：固定学习率 `FixedLR`（`use_sa=False`）vs 模拟退火动态学习率 `SA`（`use_sa=True`）
   - **随机种子（3 个）**：`42`、`1024`、`2026`（每组固定 `50` epochs）
 - **自动化评估与定性对比**：
-  - `code/evaluation/metrics_evaluate.py` 自动扫描 `saved_results/` 下全部有效实验，计算 9 项指标（`Val Loss`、`DSC`、`IoU`、`Accuracy`、`Recall`、`Precision`、`PR-AUC`、`ASD`、`Boundary F1`），并分别导出单次明细表（`all_runs_metrics.csv`）与去种子分组 `Mean ± Std` 汇总表（`summary_mean_std.csv`）。
-  - `code/evaluation/image_compare.py` 生成 `1×4` 横向对比图（`Original Image | Ground Truth | Fixed LR | Simulated Annealing`，叠加绿色 Ground Truth 轮廓）。
+  - `code/evaluation/metrics_evaluate.py` — 自动扫描 `saved_results/` 下全部有效实验，计算 9 项指标（`Val Loss`、`DSC`、`IoU`、`Accuracy`、`Recall`、`Precision`、`PR-AUC`、`ASD`、`Boundary F1`），并分别导出单次明细表（`all_runs_metrics.csv`）与去种子分组 `Mean ± Std` 汇总表（`summary_mean_std.csv`）。
+  - `code/evaluation/image_compare.py` — 生成 `1×4` 横向对比图（`Original Image | Ground Truth | Fixed LR | Simulated Annealing`，叠加绿色 Ground Truth 轮廓）。
 
 ---
 
 ## 2. 仓库结构
 
-- [Run_Pipeline_Colab.ipynb](Run_Pipeline_Colab.ipynb) — Google Colab 一键运行 Notebook（自动挂载 Google Drive、安装依赖并执行训练/评估/可视化全流程）
-- [Run_Pipeline_Local.ipynb](Run_Pipeline_Local.ipynb) — 本地环境一键运行 Notebook
-- [COLAB_GUIDE.md](COLAB_GUIDE.md) / [COLAB_GUIDE.zh-Hans.md](COLAB_GUIDE.zh-Hans.md) / [COLAB_GUIDE.zh-Hant.md](COLAB_GUIDE.zh-Hant.md) — Google Colab 迁移与使用指南（English / 简体中文 / 繁體中文）
-- `code/train/sa_scheduler.py` — `SimulatedAnnealingLRScheduler` 核心实现
-- `code/train/train.py` — 训练主循环、二值化 Dice 计算、CSV 日志溯源（`training_log.csv`）、权重保存（`best_model.pth` / `last_model.pth`）与 YAML 任务队列管理器
-- `code/train/losses.py` — `TverskyLoss`、`HausdorffLoss` 与 `TverskyHausdorffLoss`
-- `code/train/my_dataset.py` — 原始图像（`MYDataset`）与 `.pt` 张量数据集（`MYDataset_From_Pt`）加载器
-- `code/train/my_model.py` — 标准 4 层编码器-解码器 U-Net 模型
-- `code/evaluation/metrics_evaluate.py` — 批量定量指标评估与 `Mean ± Std` 汇总脚本
-- `code/evaluation/image_compare.py` — `1×4` 定性分割对比拼图脚本
-- `code/preprocess/` — 数据集划分与 `.pt` 打包预处理脚本
+- `Personal_Project/`
+  - [README.md](../README.md) — 项目说明（English）
+  - [Run_Pipeline_Colab.ipynb](../Run_Pipeline_Colab.ipynb) — Google Colab 一键运行 Notebook（自动挂载 Drive、安装依赖并执行全流程）
+  - [Run_Pipeline_Local.ipynb](../Run_Pipeline_Local.ipynb) — 本地环境一键运行 Notebook
+  - `docs/`
+    - `README.zh-Hans.md` / [README.zh-Hant.md](README.zh-Hant.md) — 中文版项目说明（简体中文 / 繁體中文）
+    - [COLAB_GUIDE.md](COLAB_GUIDE.md) / [COLAB_GUIDE.zh-Hans.md](COLAB_GUIDE.zh-Hans.md) / [COLAB_GUIDE.zh-Hant.md](COLAB_GUIDE.zh-Hant.md) — Google Colab 迁移与使用指南
+  - `code/`
+    - `train/`
+      - `sa_scheduler.py` — `SimulatedAnnealingLRScheduler` 核心实现
+      - `train.py` — 训练主循环、二值化 Dice、CSV 日志（`training_log.csv`）、权重保存与 YAML 任务队列
+      - `losses.py` — `TverskyLoss`、`HausdorffLoss` 与 `TverskyHausdorffLoss`
+      - `my_dataset.py` — 原始图像（`MYDataset`）与 `.pt` 张量数据集（`MYDataset_From_Pt`）加载器
+      - `my_model.py` — 标准 4 层编码器-解码器 U-Net 模型
+    - `evaluation/`
+      - `metrics_evaluate.py` — 批量定量指标评估与 `Mean ± Std` 汇总脚本
+      - `image_compare.py` — `1×4` 定性分割对比拼图脚本
+    - `preprocess/` — 数据集划分与 `.pt` 打包预处理脚本
 
 ---
 
@@ -45,13 +52,13 @@
 ### 方式 A：Google Colab（推荐 GPU 训练）
 
 1. 将项目文件夹上传至 Google Drive（建议路径 `MyDrive/Personal_Project`），确保包含 `pt_dataset/`（`train.pt`、`val.pt`）与 `images_split/test/`。
-2. 用 **Google Colaboratory** 打开 [Run_Pipeline_Colab.ipynb](Run_Pipeline_Colab.ipynb)，并将运行时切换至 **T4 GPU**。
+2. 用 **Google Colaboratory** 打开 [Run_Pipeline_Colab.ipynb](../Run_Pipeline_Colab.ipynb)，并将运行时切换至 **T4 GPU**。
 3. 点击 **Runtime -> Run all**。`logs/tasks.yml` 任务队列支持原子弹出与断线续跑。
 
 ### 方式 B：本地运行
 
 1. 确保本地已安装 Python 3.10+ 及 `torch`、`torchvision`、`segmentation-models-pytorch`、`pyyaml`、`scipy`、`scikit-learn`、`matplotlib`、`tqdm`。
-2. 在项目根目录打开 [Run_Pipeline_Local.ipynb](Run_Pipeline_Local.ipynb) 顺序运行，或在终端执行：
+2. 在项目根目录打开 [Run_Pipeline_Local.ipynb](../Run_Pipeline_Local.ipynb) 顺序运行，或在终端执行：
 
 ```bash
 python -X utf8 code/train/train.py

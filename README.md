@@ -1,6 +1,6 @@
 # SA-UNet-SkinSeg: Simulated Annealing LR Scheduling for Skin Lesion Segmentation
 
-> **Language**: **English** | [简体中文](README.zh-Hans.md) | [繁體中文](README.zh-Hant.md)
+> **Language**: **English** | [简体中文](docs/README.zh-Hans.md) | [繁體中文](docs/README.zh-Hant.md)
 
 This repository contains the implementation and experimental pipeline for **BME 6145 (Applied AI for Biomedical & Healthcare Applications)**, investigating **epoch-level Simulated Annealing Learning Rate Scheduling (`SimulatedAnnealingLRScheduler`)** on U-Net skin lesion segmentation.
 
@@ -19,24 +19,31 @@ This repository contains the implementation and experimental pipeline for **BME 
   - **LR Strategies (2)**: `FixedLR` (`use_sa=False`) vs. `Simulated Annealing` (`use_sa=True`)
   - **Random Seeds (3)**: `42`, `1024`, `2026` (`50` epochs each)
 - **Automated Evaluation & Visualization**:
-  - `code/evaluation/metrics_evaluate.py` automatically scans `saved_results/`, computes 9 quantitative metrics (`Val Loss`, `DSC`, `IoU`, `Accuracy`, `Recall`, `Precision`, `PR-AUC`, `ASD`, `Boundary F1`), and exports both per-run details (`all_runs_metrics.csv`) and grouped `Mean ± Std` summaries (`summary_mean_std.csv`).
-  - `code/evaluation/image_compare.py` generates `1×4` qualitative comparison panels (`Original Image | Ground Truth | Fixed LR | Simulated Annealing`) with green Ground Truth contours.
+  - `code/evaluation/metrics_evaluate.py` — automatically scans `saved_results/`, computes 9 quantitative metrics (`Val Loss`, `DSC`, `IoU`, `Accuracy`, `Recall`, `Precision`, `PR-AUC`, `ASD`, `Boundary F1`), and exports both per-run details (`all_runs_metrics.csv`) and grouped `Mean ± Std` summaries (`summary_mean_std.csv`).
+  - `code/evaluation/image_compare.py` — generates `1×4` qualitative comparison panels (`Original Image | Ground Truth | Fixed LR | Simulated Annealing`) with green Ground Truth contours.
 
 ---
 
 ## 2. Repository Structure
 
-- `Run_Pipeline_Colab.ipynb` — One-click Google Colab notebook (mounts Google Drive, installs dependencies, runs training/evaluation/visualization)
-- `Run_Pipeline_Local.ipynb` — One-click local execution notebook
-- [COLAB_GUIDE.md](COLAB_GUIDE.md) / [COLAB_GUIDE.zh-Hans.md](COLAB_GUIDE.zh-Hans.md) / [COLAB_GUIDE.zh-Hant.md](COLAB_GUIDE.zh-Hant.md) — Step-by-step Google Colab migration guides (English / 简体中文 / 繁體中文)
-- `code/train/sa_scheduler.py` — `SimulatedAnnealingLRScheduler` implementation
-- `code/train/train.py` — Training loop, binary Dice computation, CSV logging (`training_log.csv`), checkpointing (`best_model.pth` / `last_model.pth`), and YAML task queue manager
-- `code/train/losses.py` — `TverskyLoss`, `HausdorffLoss`, and `TverskyHausdorffLoss`
-- `code/train/my_dataset.py` — Dataset loaders for raw images (`MYDataset`) and `.pt` tensors (`MYDataset_From_Pt`)
-- `code/train/my_model.py` — Standard 4-stage U-Net architecture
-- `code/evaluation/metrics_evaluate.py` — Batch metric evaluator and `Mean ± Std` aggregator
-- `code/evaluation/image_compare.py` — `1×4` qualitative comparison panel generator
-- `code/preprocess/` — Dataset splitting and `.pt` conversion utilities
+- `Personal_Project/`
+  - `README.md` — Project overview (English)
+  - `Run_Pipeline_Colab.ipynb` — One-click Google Colab notebook (mounts Drive, installs dependencies, runs full pipeline)
+  - `Run_Pipeline_Local.ipynb` — One-click local execution notebook
+  - `docs/`
+    - `README.zh-Hans.md` / `README.zh-Hant.md` — Localized READMEs (简体中文 / 繁體中文)
+    - [COLAB_GUIDE.md](docs/COLAB_GUIDE.md) / [COLAB_GUIDE.zh-Hans.md](docs/COLAB_GUIDE.zh-Hans.md) / [COLAB_GUIDE.zh-Hant.md](docs/COLAB_GUIDE.zh-Hant.md) — Google Colab migration guides
+  - `code/`
+    - `train/`
+      - `sa_scheduler.py` — `SimulatedAnnealingLRScheduler` implementation
+      - `train.py` — Training loop, binary Dice, CSV logging (`training_log.csv`), checkpointing, and YAML task queue
+      - `losses.py` — `TverskyLoss`, `HausdorffLoss`, and `TverskyHausdorffLoss`
+      - `my_dataset.py` — Dataset loaders for raw images (`MYDataset`) and `.pt` tensors (`MYDataset_From_Pt`)
+      - `my_model.py` — Standard 4-stage U-Net architecture
+    - `evaluation/`
+      - `metrics_evaluate.py` — Batch metric evaluator and `Mean ± Std` aggregator
+      - `image_compare.py` — `1×4` qualitative comparison panel generator
+    - `preprocess/` — Dataset splitting and `.pt` conversion utilities
 
 ---
 
