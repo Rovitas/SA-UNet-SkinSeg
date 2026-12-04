@@ -1,5 +1,7 @@
 # Datasets & large binary artifacts (prevent >5MB git escape)
-!Run_Pipeline.ipynb
+!Run_Pipeline_Colab.ipynb
+!Run_Pipeline_Local.ipynb
+commits/
 pt_dataset/
 images/
 images_split/

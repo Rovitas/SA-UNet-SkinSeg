@@ -1,6 +1,6 @@
 # Google Colab 迁移与实验运行指南
 
-本指南说明如何将 `Personal_Project` 上传至 Google Drive，并通过预置的 [Run_Pipeline.ipynb](file:///D:/Study/MSc_BME_note/6145_Appl_AI_for_Biomed&HlthcareApn/Personal_Project/Run_Pipeline.ipynb) 在 Google Colab（GPU 环境）中一键完成 18 组对照实验、自动指标汇总与可视化对比。
+本指南说明如何将 `Personal_Project` 上传至 Google Drive，并通过预置的 [Run_Pipeline_Colab.ipynb](file:///D:/Study/MSc_BME_note/6145_Appl_AI_for_Biomed&HlthcareApn/Personal_Project/Run_Pipeline_Colab.ipynb) 在 Google Colab（GPU 环境）中一键完成 18 组对照实验、自动指标汇总与可视化对比。
 
 ---
 
@@ -10,7 +10,7 @@
 
 上传前请确认目录包含以下核心内容：
 
-- `Run_Pipeline.ipynb`：双端一键运行 Notebook（内置 `ENV = "colab"` / `"local"` 切换开关）
+- `Run_Pipeline_Colab.ipynb`：Google Colab 一键运行 Notebook（自动挂载 Drive 并安装依赖）；本地运行请使用 `Run_Pipeline_Local.ipynb`
 - `code/train/`：`train.py`、`sa_scheduler.py`、`losses.py`、`my_dataset.py`、`my_model.py`
 - `code/evaluation/`：`metrics_evaluate.py`、`image_compare.py`
 - `code/preprocess/`：预处理脚本
@@ -25,10 +25,9 @@
 
 ## 2. Colab 一键启动流程
 
-1. 在 Google Drive 中右键打开 `Personal_Project/Run_Pipeline.ipynb`，选择 **Open with → Google Colaboratory**。
+1. 在 Google Drive 中右键打开 `Personal_Project/Run_Pipeline_Colab.ipynb`，选择 **Open with → Google Colaboratory**。
 2. 在 Colab 菜单栏选择 **Runtime → Change runtime type → T4 GPU**（或更高配置）。
-3. 核对第一个代码 Cell 中的环境配置（默认已设为 Colab 模式）：
-   - `ENV = "colab"`（若在本地运行则改为 `"local"`）
+3. 核对第一个代码 Cell 中的路径配置：
    - `DRIVE_PROJECT_PATH = "/content/drive/MyDrive/Personal_Project"`（若上传路径不同请同步修改）
 4. 点击菜单栏 **Runtime → Run all**，Notebook 将自动依次执行：
    - **环境初始化**：挂载 Google Drive、切换工作目录、安装 `segmentation-models-pytorch` 并打印 GPU 状态。
@@ -38,7 +37,7 @@
 
 > [!NOTE]
 > - `logs/tasks.yml` 顶部保留了 1 条 `run_type: debug`（2 epochs）用于快速验证 Colab GPU 环境；若想直接开始正式实验，可先删除 `tasks.yml` 中的首条 `debug` 任务。
-> - **断点续跑机制**：每弹出一个任务执行时，`train.py` 会原子更新 `logs/tasks.yml` 并将其归档至 `logs/tasks_history.yml`。若 Colab 因超时断开，重新运行 `Run_Pipeline.ipynb` 的环境初始化与训练 Cell 即可从剩余队列继续，不会重复跑已完成的组别。
+> - **断点续跑机制**：每弹出一个任务执行时，`train.py` 会原子更新 `logs/tasks.yml` 并将其归档至 `logs/tasks_history.yml`。若 Colab 因超时断开，重新运行 `Run_Pipeline_Colab.ipynb` 的环境初始化与训练 Cell 即可从剩余队列继续，不会重复跑已完成的组别。
 
 ---
 
