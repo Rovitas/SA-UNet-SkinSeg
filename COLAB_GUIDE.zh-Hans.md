@@ -1,6 +1,6 @@
 # Google Colab 迁移与实验运行指南
 
-> **Language**: [English](COLAB_GUIDE.md) | **简体中文** | [繁體中文](COLAB_GUIDE_TC.md)
+> **Language**: [English](COLAB_GUIDE.md) | **简体中文** | [繁體中文](COLAB_GUIDE.zh-Hant.md)
 
 本指南说明如何将 `Personal_Project` 上传至 Google Drive，并通过预置的 [Run_Pipeline_Colab.ipynb](Run_Pipeline_Colab.ipynb) 在 Google Colab（GPU 环境）中一键完成 18 组对照实验、自动指标汇总与可视化对比。
 

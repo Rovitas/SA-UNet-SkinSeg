@@ -1,6 +1,6 @@
 # SA-UNet-SkinSeg: Simulated Annealing LR Scheduling for Skin Lesion Segmentation
 
-> **Language**: **English** | [简体中文](README_CN.md) | [繁體中文](README_TC.md)
+> **Language**: **English** | [简体中文](README.zh-Hans.md) | [繁體中文](README.zh-Hant.md)
 
 This repository contains the implementation and experimental pipeline for **BME 6145 (Applied AI for Biomedical & Healthcare Applications)**, investigating **epoch-level Simulated Annealing Learning Rate Scheduling (`SimulatedAnnealingLRScheduler`)** on U-Net skin lesion segmentation.
 
@@ -28,7 +28,7 @@ This repository contains the implementation and experimental pipeline for **BME 
 
 - `Run_Pipeline_Colab.ipynb` — One-click Google Colab notebook (mounts Google Drive, installs dependencies, runs training/evaluation/visualization)
 - `Run_Pipeline_Local.ipynb` — One-click local execution notebook
-- `COLAB_GUIDE.md` / `COLAB_GUIDE_CN.md` / `COLAB_GUIDE_TC.md` — Step-by-step Google Colab migration guides (English / 简体中文 / 繁體中文)
+- [COLAB_GUIDE.md](COLAB_GUIDE.md) / [COLAB_GUIDE.zh-Hans.md](COLAB_GUIDE.zh-Hans.md) / [COLAB_GUIDE.zh-Hant.md](COLAB_GUIDE.zh-Hant.md) — Step-by-step Google Colab migration guides (English / 简体中文 / 繁體中文)
 - `code/train/sa_scheduler.py` — `SimulatedAnnealingLRScheduler` implementation
 - `code/train/train.py` — Training loop, binary Dice computation, CSV logging (`training_log.csv`), checkpointing (`best_model.pth` / `last_model.pth`), and YAML task queue manager
 - `code/train/losses.py` — `TverskyLoss`, `HausdorffLoss`, and `TverskyHausdorffLoss`

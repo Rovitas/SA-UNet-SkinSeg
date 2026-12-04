@@ -1,6 +1,6 @@
 # SA-UNet-SkinSeg：基于模拟退火学习率调度的皮肤病变分割
 
-> **Language**: [English](README.md) | **简体中文** | [繁體中文](README_TC.md)
+> **Language**: [English](README.md) | **简体中文** | [繁體中文](README.zh-Hant.md)
 
 本仓库为 **BME 6145（Applied AI for Biomedical & Healthcare Applications）** 课程个人项目代码库，聚焦于将 **Epoch 级模拟退火学习率调度器（`SimulatedAnnealingLRScheduler`）** 应用于 U-Net 皮肤病变图像分割任务。
 
@@ -28,7 +28,7 @@
 
 - [Run_Pipeline_Colab.ipynb](Run_Pipeline_Colab.ipynb) — Google Colab 一键运行 Notebook（自动挂载 Google Drive、安装依赖并执行训练/评估/可视化全流程）
 - [Run_Pipeline_Local.ipynb](Run_Pipeline_Local.ipynb) — 本地环境一键运行 Notebook
-- [COLAB_GUIDE.md](COLAB_GUIDE.md) / [COLAB_GUIDE_CN.md](COLAB_GUIDE_CN.md) / [COLAB_GUIDE_TC.md](COLAB_GUIDE_TC.md) — Google Colab 迁移与使用指南（English / 简体中文 / 繁體中文）
+- [COLAB_GUIDE.md](COLAB_GUIDE.md) / [COLAB_GUIDE.zh-Hans.md](COLAB_GUIDE.zh-Hans.md) / [COLAB_GUIDE.zh-Hant.md](COLAB_GUIDE.zh-Hant.md) — Google Colab 迁移与使用指南（English / 简体中文 / 繁體中文）
 - `code/train/sa_scheduler.py` — `SimulatedAnnealingLRScheduler` 核心实现
 - `code/train/train.py` — 训练主循环、二值化 Dice 计算、CSV 日志溯源（`training_log.csv`）、权重保存（`best_model.pth` / `last_model.pth`）与 YAML 任务队列管理器
 - `code/train/losses.py` — `TverskyLoss`、`HausdorffLoss` 与 `TverskyHausdorffLoss`

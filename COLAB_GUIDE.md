@@ -1,6 +1,6 @@
 # Google Colab Migration & Execution Guide
 
-> **Language**: **English** | [简体中文](COLAB_GUIDE_CN.md) | [繁體中文](COLAB_GUIDE_TC.md)
+> **Language**: **English** | [简体中文](COLAB_GUIDE.zh-Hans.md) | [繁體中文](COLAB_GUIDE.zh-Hant.md)
 
 This guide explains how to upload `Personal_Project` to Google Drive and run all 18 controlled experiments, automated metric aggregation, and qualitative comparison panels in one click using [Run_Pipeline_Colab.ipynb](Run_Pipeline_Colab.ipynb) on Google Colab (GPU runtime).
 
