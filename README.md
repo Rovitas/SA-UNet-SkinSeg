@@ -23,16 +23,20 @@ This repository contains the implementation and experimental pipeline for **BME 
 
 ## 2. Quantitative Results
 
-Aggregated `Mean ± Std` across 3 random seeds (`42`, `1024`, `2026`) from [assets/summary_mean_std.csv](assets/summary_mean_std.csv):
+Aggregated `Mean ± Std` across 3 random seeds (`42`, `1024`, `2026`) from [assets/summary_mean_std.csv](assets/summary_mean_std.csv) ([transposed](assets/summary_mean_std_transposed.csv)):
 
-| Experiment Group | Runs | Val Loss | Dice (DSC) | IoU | Accuracy | Recall | Precision | PR-AUC | ASD | Boundary F1 |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `BCELoss_FixedLR_AdamW_wd_1e-05` | 3 | 0.1748 ± 0.0155 | 0.8941 ± 0.0114 | 0.8087 ± 0.0187 | 0.9295 ± 0.0067 | 0.8573 ± 0.0262 | 0.9349 ± 0.0133 | 0.9676 ± 0.0047 | 7.2671 ± 0.1731 | 0.0856 ± 0.0076 |
-| `BCELoss_SA_AdamW_wd_1e-05` | 3 | 0.1796 ± 0.0192 | **0.8958 ± 0.0162** | **0.8115 ± 0.0264** | **0.9303 ± 0.0104** | **0.8632 ± 0.0209** | 0.9310 ± 0.0108 | 0.9664 ± 0.0077 | 7.3064 ± 1.2043 | **0.0940 ± 0.0051** |
-| `TverskyHD(a0.3_b0.7w0.8_0.2)_FixedLR_AdamW_wd_1e-05` | 3 | 0.5522 ± 0.0421 | 0.8731 ± 0.0106 | 0.7749 ± 0.0168 | 0.9167 ± 0.0064 | 0.8248 ± 0.0179 | 0.9276 ± 0.0099 | 0.9451 ± 0.0128 | 7.8475 ± 0.5927 | 0.0963 ± 0.0031 |
-| `TverskyHD(a0.3_b0.7w0.8_0.2)_SA_AdamW_wd_1e-05` | 3 | **0.5516 ± 0.1028** | **0.8801 ± 0.0247** | **0.7865 ± 0.0391** | **0.9197 ± 0.0151** | **0.8511 ± 0.0397** | 0.9118 ± 0.0112 | 0.9378 ± 0.0244 | 7.9888 ± 1.3308 | 0.0935 ± 0.0087 |
-| `TverskyLoss(a0.3_b0.7)_FixedLR_AdamW_wd_1e-05` | 3 | 0.6024 ± 0.0552 | 0.8780 ± 0.0108 | 0.7826 ± 0.0171 | 0.9193 ± 0.0070 | 0.8356 ± 0.0149 | 0.9250 ± 0.0128 | 0.9384 ± 0.0101 | 7.9027 ± 0.7907 | 0.0995 ± 0.0095 |
-| `TverskyLoss(a0.3_b0.7)_SA_AdamW_wd_1e-05` | 3 | **0.5145 ± 0.0622** | **0.8870 ± 0.0073** | **0.7970 ± 0.0117** | **0.9237 ± 0.0053** | **0.8609 ± 0.0040** | 0.9148 ± 0.0130 | **0.9512 ± 0.0081** | **7.8158 ± 0.2688** | 0.0939 ± 0.0118 |
+| Metric | BCE (FixedLR) | BCE (SA) | TverskyHD (FixedLR) | TverskyHD (SA) | Tversky (FixedLR) | Tversky (SA) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Runs** | 3 | 3 | 3 | 3 | 3 | 3 |
+| **Val Loss** ↓ | **0.1748 ± 0.0155** | 0.1796 ± 0.0192 | 0.5522 ± 0.0421 | **0.5516 ± 0.1028** | 0.6024 ± 0.0552 | **0.5145 ± 0.0622** |
+| **Dice (DSC)** ↑ | 0.8941 ± 0.0114 | **0.8958 ± 0.0162** | 0.8731 ± 0.0106 | **0.8801 ± 0.0247** | 0.8780 ± 0.0108 | **0.8870 ± 0.0073** |
+| **IoU** ↑ | 0.8087 ± 0.0187 | **0.8115 ± 0.0264** | 0.7749 ± 0.0168 | **0.7865 ± 0.0391** | 0.7826 ± 0.0171 | **0.7970 ± 0.0117** |
+| **Accuracy** ↑ | 0.9295 ± 0.0067 | **0.9303 ± 0.0104** | 0.9167 ± 0.0064 | **0.9197 ± 0.0151** | 0.9193 ± 0.0070 | **0.9237 ± 0.0053** |
+| **Recall** ↑ | 0.8573 ± 0.0262 | **0.8632 ± 0.0209** | 0.8248 ± 0.0179 | **0.8511 ± 0.0397** | 0.8356 ± 0.0149 | **0.8609 ± 0.0040** |
+| **Precision** ↑ | **0.9349 ± 0.0133** | 0.9310 ± 0.0108 | **0.9276 ± 0.0099** | 0.9118 ± 0.0112 | **0.9250 ± 0.0128** | 0.9148 ± 0.0130 |
+| **PR-AUC** ↑ | **0.9676 ± 0.0047** | 0.9664 ± 0.0077 | **0.9451 ± 0.0128** | 0.9378 ± 0.0244 | 0.9384 ± 0.0101 | **0.9512 ± 0.0081** |
+| **ASD** ↓ | **7.2671 ± 0.1731** | 7.3064 ± 1.2043 | **7.8475 ± 0.5927** | 7.9888 ± 1.3308 | 7.9027 ± 0.7907 | **7.8158 ± 0.2688** |
+| **Boundary F1** ↑ | 0.0856 ± 0.0076 | **0.0940 ± 0.0051** | **0.0963 ± 0.0031** | 0.0935 ± 0.0087 | **0.0995 ± 0.0095** | 0.0939 ± 0.0118 |
 
 Across all three loss functions, `SA` consistently improves **Dice (DSC)**, **IoU**, **Accuracy**, and **Recall**, with the largest gain observed under `TverskyLoss` (+0.0090 DSC, +0.0253 Recall, and lower variance across seeds).
 
@@ -61,7 +65,7 @@ Across all three loss functions, `SA` consistently improves **Dice (DSC)**, **Io
   - `Run_Pipeline_Colab.ipynb` — One-click Google Colab notebook (mounts Drive, installs dependencies, runs full pipeline)
   - `Run_Pipeline_Local.ipynb` — One-click local execution notebook
   - `assets/`
-    - [summary_mean_std.csv](assets/summary_mean_std.csv) — Cleaned 6-group `Mean ± Std` quantitative summary
+    - [summary_mean_std.csv](assets/summary_mean_std.csv) / [summary_mean_std_transposed.csv](assets/summary_mean_std_transposed.csv) — Cleaned 6-group `Mean ± Std` quantitative summary (original & transposed)
     - `comparison_Tversky_IMD284.jpg` — Primary `1×4` qualitative comparison (`TverskyLoss`)
     - `comparison_TverskyHD_IMD410.jpg` — Supplementary `1×4` qualitative comparison (`TverskyHausdorffLoss`)
   - `docs/`
