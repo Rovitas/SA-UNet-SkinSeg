@@ -8,6 +8,7 @@ images_split/
 saved_results/
 compare_img/
 calcuMetrics/
+saved_results_no_models/
 logs/
 *.pt
 *.pth
